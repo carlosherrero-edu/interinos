@@ -1,10 +1,26 @@
 # -*- coding: utf-8 -*-
 from conectoresBD import *
+from constantes import estados
+"""
+    Clase que contiene todos los métodos de consulta SQL en modo lectura a la base de datos
+"""
 
-"""
-"""
 def contarVacantesLibres(conexion):
-    #método para contar cuántas vacantes hay aún libres entre todas las especialidades
+
+    """
+        Método que cuenta el número de vacantes en la tabla Vacante que no tienen asignado un adjudicatario
+        Entradas:
+        --------
+            conexion : Cadena de conexión a la base de datos
+        Salidas:
+        -------
+            vacantes : int
+                Número de vacantes sin adjudicatario
+        Excepciones:
+        ------------
+            Si se produce cualquer excepción, devuelve None
+    """
+    
     try:
         
         cursor=abreCursor(conexion)
@@ -18,10 +34,24 @@ def contarVacantesLibres(conexion):
         return None
     #fin del método
 
-"""
-"""
 def contarVacantesEspecialidad(conexion,especialidad):
-    #método para contar cuántas vacantes hay aún libres en una especialidad dada
+
+    """
+        Método que cuenta el número de vacantes no asignadas en una especialidad
+            Entradas:
+            --------
+                conexion : Cadena de conexión a la base de datos
+                especialidad: string
+                    código de la especialidad a buscar
+            Salidas:
+            -------
+                vacantes : int
+                    Número de vacantes sin adjudicatario de la especialidad indicada
+            Excepciones:
+            ------------
+                Si se produce cualquer excepción, devuelve None
+    """
+
     try:
         
         cursor=abreCursor(conexion)
@@ -36,10 +66,22 @@ def contarVacantesEspecialidad(conexion,especialidad):
         return None
     #fin del método
 
-"""
-"""
+
 def leerListaEspecialidades(conexion):
-    #método para devolver la lista de especialidades ordenadas
+    """
+    Método que obtiene una lista ordenada de códigos de especialidad
+    Entradas:
+    --------
+        conexion : Cadena de conexión a la base de datos
+    Salidas:
+    -------
+        especialidades : list
+            Lista con los códigos de especialidades ordenadas ascendentemente
+    Excepciones:
+    ------------
+        Si se produce cualquer excepción, devuelve None
+    """
+    
     try:
         cursor=abreCursor(conexion)
         consulta= '''select codEspecialidad from Especialidad order by 1'''
@@ -51,10 +93,25 @@ def leerListaEspecialidades(conexion):
         return None
     #fin del método
 
-"""
-"""
 def leerListaCandidatos(conexion,especialidad):
-    #método para leer la relación ordenada de candidatos por una especialidad
+
+    """
+        Método que lee la lista de candidatos de una especialidad, por orden de prioridad
+        Entradas:
+        --------
+            conexion : Cadena de conexión a la base de datos
+            especialidad: string
+                Código de la especialidad que nos interesa
+        Salidas:
+        -------
+            listaCandidatos : list
+                Lista ordenada de candidatos de la especialidad pedida. 
+                Cada elemento de la lista es una tupla con dos elementos: (número de orden en la especialidad , DNI)
+        Excepciones:
+        ------------
+            Si se produce cualquer excepción, devuelve None
+    """
+    
     try:
         cursor=abreCursor(conexion)
         consulta= '''select orden,documento from Lista
@@ -68,10 +125,26 @@ def leerListaCandidatos(conexion,especialidad):
         return None
     #fin del método
 
-"""
-"""
+
 def buscarVacanteLibre(conexion,centro,especialidad):
-    #método para recuperar la primera vacante que quede libre en un centro y especialidad
+    """
+    Método para recuperar la posición de la primera vacante libre en un centro y especialidad dados
+    Entradas:
+    --------
+        conexion : Cadena de conexión a la base de datos
+        centro: string
+            Código del centro
+        especialidad: string
+            Código de la especialidad
+    Salidas:
+    -------
+        posicion : int
+            Posición o número de orden de la primera vacante libre
+    Excepciones:
+    ------------
+        Si se produce cualquer excepción, devuelve None
+    """
+    
     try:
         cursor=abreCursor(conexion)
         consulta= '''select orden
@@ -87,10 +160,27 @@ def buscarVacanteLibre(conexion,centro,especialidad):
         return None
     #fin del método
 
-"""
-"""
+
 def buscarPeticionesCandidato(conexion,candidato, especialidad):
-    #recupera las peticiones ordenadas de un candidato en una especialidad
+    """
+    Método que recupera las peticiones que un candidato  ha efectuado en una especialidad, por orden de petición
+    Entradas:
+    --------
+        conexion : Cadena de conexión a la base de datos
+        candidato : string
+            Documento identificativo del candidato
+        especialidad : string
+            código de la especialidad
+    Salidas:
+    -------
+        peticiones : list
+            Lista con todas las peticiones que un candidato realizó en una especialidad
+            Cada elemento de la lista es una tupla con un registro de Peticion
+    Excepciones:
+    ------------
+        Si se produce cualquer excepción, devuelve None
+    """
+    
     try:
         cursor=abreCursor(conexion)
         consulta= '''select *
@@ -105,16 +195,31 @@ def buscarPeticionesCandidato(conexion,candidato, especialidad):
         return None
     #fin del método
 
-"""
-"""
 def buscarPLazaAdjudicada(conexion,candidato):
-     #método para recuperar el puesto que se ha adjudicado a un candidato, si es el caso
+
+    """
+    Método que para recuperar la posible petición que se ha adjudicado a un candidato
+        Entradas:
+        --------
+            conexion : Cadena de conexión a la base de datos
+            candidato : string
+                Documento identificativo del candidato
+        
+        Salidas:
+        -------
+            adjudicada : tuple
+                Tupla  con la petición que ha sido adjudicada a ese candidato, si es el caso
+        Excepciones:
+        ------------
+            Si se produce cualquer excepción, devuelve None
+    """
+     
     try:
         cursor=abreCursor(conexion)
         consulta= '''select *
                         from Peticion
-                        where documento=? and estado=1'''
-        cursor.execute(consulta,(candidato,))
+                        where documento=? and estado=?'''
+        cursor.execute(consulta,(candidato,estados['ADJUDICADA'],))
         #si la hay, será una sola plaza
         adjudicada=cursor.fetchone()
         cierraCursor(cursor)
@@ -123,10 +228,31 @@ def buscarPLazaAdjudicada(conexion,candidato):
         return None
     #fin del método
 
-"""
-"""
+
 def consultarPuestosAdjudicados(conexion):
-    #método para recuperar una lista de todos los puestos adjudicados
+    """
+    Método que recupera la lista de puestos adjudicados
+    Entradas:
+    --------
+        conexion : Cadena de conexión a la base de datos
+            Salidas:
+    -------
+        puestos : list
+            Lista con todos los puestos que han sido adjudicados, ordenada por especialidad y centro
+            Cada elemento de la lista es una tupla con la siguiente estructura:
+                *código de especialidad
+                *nombre de la especialidad
+                *código del Centro
+                *nombre del Centro
+                *documento identificativo del adjudicatario
+                *nombre y apellidos del adjudicatario
+                *número de orden que el adjudicatario ocupa en la lista de la especialidad
+                *número de preferencia de las peticiones que solicitó ese candidato
+    Excepciones:
+    ------------
+        Si se produce cualquer excepción, devuelve None
+    """
+    
     consulta='''
                 SELECT e.codEspecialidad, e.nombreEspecialidad, t.codCentro, t.nombreCentro, c.documento as "Adjudicatario", 
             c.nombreApellidos, l.orden as "Posición", p.ordenPeticion as Preferencia
@@ -150,10 +276,27 @@ def consultarPuestosAdjudicados(conexion):
         return None
     #fin del método
 
-"""
-"""
+
 def consultarPuestosDesiertos(conexion):
-    #método para recuperar una lista de todos los puestos no adjudicados
+    """
+    Método que recupera la lista de puestos que han quedado desiertos - sin adjudicar
+    Entradas:
+    --------
+        conexion : Cadena de conexión a la base de datos
+            Salidas:
+    -------
+        puestos : list
+            Lista con todos los puestos que han quedado desiertos, ordenada por especialidad y centro
+            Cada elemento de la lista es una tupla con la siguiente estructura:
+                *código de especialidad
+                *nombre de la especialidad
+                *código del Centro
+                *nombre del Centro
+    Excepciones:
+    ------------
+        Si se produce cualquer excepción, devuelve None
+    """
+    
     consulta='''
              SELECT v.codEspecialidad, e.nombreEspecialidad, v.codCentro, t.nombreCentro
                 from vacante v inner join centro t on v.codCentro=t.codCentro

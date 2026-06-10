@@ -2,11 +2,32 @@
 from accesoDatos import *
 from escribirBD import *
 
+
 """
-    Método para recorrer todas las especialidades que deben adjudicarse e ir asignando vacantes de cada especialidad
-    Devuelve el número total de adjudicaciones y de mejoras en puestos que se producen durante una iteración
+    
 """
 def recorrerEspecialidades(conexion,fichLog,fichErr,listaEspecialidades):
+    """
+        Método para recorrer todas las especialidades que deben adjudicarse e ir asignando vacantes de cada especialidad
+        Devuelve el número total de adjudicaciones y de mejoras en puestos que se producen durante una iteración
+        Entradas:
+        --------
+            conexion : Cadena de conexión a la base de datos
+            fichLog : manejador al fichero de eventos
+            fichErr: manejador al fichero de errores
+            listaEspecialidades: list
+                Lista de tuplas con todas las especialidades leídas de la tabla Especialidad
+           
+        Salidas:
+        -------
+            adjudicacionesIteracion : int
+                Número total de plazas que se adjudican entre todas las especialidadeds
+            numMejoras : int
+                Número total de mejoras que se detectan durante la iteración.
+                Se produce una mejora cuando a un candidato que ya tiene plaza adjudicada se le puede adjudicar una plaza de una petición anterior 
+                (es decir, que prefiere a la que tenía ya adjudicada)
+       
+    """
     
     #iniciamos contador de adjudicaciones
     adjudicacionesIteracion=0
@@ -27,11 +48,32 @@ def recorrerEspecialidades(conexion,fichLog,fichErr,listaEspecialidades):
  #fin del método recorrerEspecialidades
 
 """
-     Método que para cada especialidad, comprueba si quedan vacantes libres. 
-     En caso afirmativo, recupera los candidatos de la lista de esa especialidad y examina sus peticiones
-     Devuelve el número de plazas adjudicadas y posibles mejoras en esa especialidad
+     
 """
 def recorrerCandidatosEspecialidad(conexion,fichLog,fichErr,especialidad):
+    """
+        Método que para cada especialidad, comprueba si quedan vacantes libres. 
+        En caso afirmativo, recupera los candidatos de la lista de esa especialidad y examina sus peticiones
+        Devuelve el número de plazas adjudicadas y posibles mejoras en esa especialidad
+
+        Entradas:
+        --------
+            conexion : Cadena de conexión a la base de datos
+            fichLog : manejador al fichero de eventos
+            fichErr: manejador al fichero de errores
+            especialidad : string
+                código de la especialidad
+           
+        Salidas:
+        -------
+            adjudicacionesEsp : int
+                Número total de plazas que han podido adjudicarse en esta especialidad
+            mejorasEsp : int
+                Número total de mejoras que se han detectado en esta especialidad
+                Se produce una mejora cuando a un candidato que ya tiene plaza adjudicada se le puede adjudicar una plaza de una petición anterior 
+                (es decir, que prefiere a la que tenía ya adjudicada)
+       
+    """
     
     adjudicacionesEsp=0
     mejorasEsp=0
@@ -56,14 +98,40 @@ def recorrerCandidatosEspecialidad(conexion,fichLog,fichErr,especialidad):
 #fin método recorrerCandidatosEspecialidad
 
 
-"""
-    Método que recupera las peticiones realizadas por un candidato en una especialidad, según su orden de prioridad
-    Valores que puede devolver:
-    0-0: No se le adjudicó ninguna plaza
-    1-0: Se le adjudica un puesto, pero no mejora la adjudicación anterior para el mismo candiado
-    1-1: Se le adjudicón un puesto, y además ese puesto mejora la adjudicación anterior para el mismo candidato
-"""
+
 def estudiarPeticionesCandidato(conexion, fichLog,fichErr,documento,especialidad):
+    """
+        Método que recupera las peticiones realizadas por un candidato en una especialidad, según su orden de prioridad
+        Tras estudiar las peticiones, determina si se le debe adjudicar plaza o no
+        En caso de que se le adjudique plaza, determina si dicha plaza mejora o no la que ya tuviera adjudicada
+        Valores que puede devolver:
+            0-0: No se le adjudicó ninguna plaza
+            1-0: Se le adjudica un puesto, pero no mejora la adjudicación que pudiera tener anteriormente
+            1-1: Se le adjudicón un puesto, y además ese puesto mejora el puesto que se le había adjudicado anteriormente
+
+        Entradas:
+        --------
+            conexion : Cadena de conexión a la base de datos
+            fichLog : manejador al fichero de eventos
+            fichErr: manejador al fichero de errores
+            documento: string
+                documento identificativo del candidato
+            especialidad : string
+                código de la especialidad
+           
+        Salidas:
+        -------
+            adjudicada: int
+                1 si se adjudica alguna de las peticiones de la especialidad al candidato
+                0 en otro caso
+            mejorasEsp : int
+                1 si la plaza que se adjudica a este candidato mejora la que ya tenía adjudicada antes
+                0 en otro caso, es decir: 
+                    * no se le adjudica plaza
+                    * la plaza que se le adjudica no mejora la que ya tenía adjudicada, en su caso
+       
+    """
+    
     
     adjudicada, mejora=0,0
     #recuperamos las peticiones de ese candidato en la especialidad          
@@ -87,19 +155,45 @@ def estudiarPeticionesCandidato(conexion, fichLog,fichErr,documento,especialidad
 
 # fin del método estudiarPeticionesCandidato
 
-"""
-Método que estudia la petición de un puesto de un candidato, determina si hay puesto vacante en el centro pedido
-    Si hay puesto vacante y el candidato no había obtenido plaza, se lo adjudica
-    Si ya había obtenido plaza, se lo adjudicará siempre que dicho puesto lo hubiese pedido antes que el que ya tenía
-    En ese caso, se contabiliza como mejora en la adjuciación
-    Valores que puede devolver:
-    0-0: No se le adjudicó ninguna plaza
-    1-0: Se le adjudica un puesto, pero no mejora la adjudicación anterior para el mismo candiado
-    1-1: Se le adjudicón un puesto, y además ese puesto mejora la adjudicación anterior para el mismo candidato
-"""
+
 def analizarPeticion(conexion,fichLog,fichErr,peticion,plazaAdjudicada):
-   
-    #estructura de peticion: documento, ordenPeticion,codCentro,codEspecialidad, estado
+
+    """
+        Método que estudia la petición de un puesto de un candidato, determina si hay puesto vacante en el centro pedido
+        Si hay puesto vacante y el candidato no había obtenido plaza, se lo adjudica
+        Si ya había obtenido plaza, se lo adjudicará siempre que dicho puesto lo hubiese pedido antes que el que ya tenía
+        En ese caso, se contabiliza como mejora en la adjuciación
+        Valores que puede devolver:
+            0-0: No se le adjudicó ninguna plaza
+            1-0: Se le adjudica un puesto, pero no mejora la adjudicación anterior para el mismo candiado
+            1-1: Se le adjudicón un puesto, y además ese puesto mejora la adjudicación anterior para el mismo candidato
+
+        Entradas:
+        --------
+            conexion : Cadena de conexión a la base de datos
+            fichLog : manejador al fichero de eventos
+            fichErr: manejador al fichero de errores
+            peticion: tuple
+                registro con la petición que ha realizado ese candidato, con la siguiente estructura:
+                    documento, ordenPeticion,codCentro,codEspecialidad, estado
+            plazaAdjudicada : tuple
+                registro con la plaza -petición- que ya tenía adjudicada el mismo candidato, con la siguiente estructura:
+                    documento, ordenPeticion,codCentro,codEspecialidad, estado
+                 
+           
+        Salidas:
+        -------
+            adjudicada: int
+                1 si se adjudica esta petición al candidato
+                0 en otro caso
+            mejorasEsp : int
+                1 si la plaza que se adjudica a este candidato mejora la que ya tenía adjudicada antes
+                0 en otro caso, es decir: 
+                    * no se le adjudica la plaza
+                    * la plaza que se le adjudica no mejora la que ya tenía adjudicada
+       
+    """
+ 
     adjudicada, mejora=0,0
     #hay que ver si existe aún vacante en la plaza que pide
     documento=peticion[0]

@@ -15,3 +15,11 @@ constantes['fic_desiertas']='puestosDesiertos.csv'  #nombre del fichero CSV dond
 constantes['ficheros_inicio']=['especialidad.csv','centro.csv','candidato.csv', 'lista.csv','peticion.csv','vacante.csv']   
         #lista con los nombres de los ficheros CSV para inicializar las tablas de las bases de datos
 
+"""
+Estados posibles de una vacante
+"""
+estados=dict()
+estados['LIBRE']=0
+estados['ADJUDICADA']=1
+
+

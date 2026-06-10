@@ -5,6 +5,9 @@ import accesoDatos
 import tratarCsv
 
 def abrirFicheroLog():
+    """
+        Método que abre el fichero para escribir el historial de eventos en modo append
+    """
     try:
         fichLog=open(constantes['nombre_fichero_log'],'a')
         return fichLog
@@ -13,6 +16,9 @@ def abrirFicheroLog():
     #fin del método abrirFicheroLog
 
 def abrirFicheroErrores():
+    """
+        Método que abre el fichero para escribir el historial de errores en modo append
+    """
     try:
         fichErr=open(constantes['nombre_fichero_errores'],'a')
         return fichErr
@@ -21,6 +27,9 @@ def abrirFicheroErrores():
     #fin del método abrirFicheroErores
 
 def escribirLogInicioEjecucion(fichLog, fichErr):
+    """
+        Método que escribe un registro de inicio de ejecución en los ficheros de log y de errores
+    """
     fichLog.write('\n')
     fichLog.write('-'*80+'\n'+'-'*80)
     fichLog.write('\nPROCEDIMIENTO DE ADJUDICACIÓN DE VACANTES DE INTERINOS\n')

@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 from conectoresBD import *
+from constantes import estados
+
 """
+    Clase que escribe en la base de datos
 """
 def adjudicarPlaza(conexion,fichLog,fichErr,documento, especialidad, codCentro, ordenVacante):
      #método para adjudicar una vacante. Implica actualizar dos tablas, Vacante y Peticion
@@ -42,9 +45,9 @@ def ocuparPeticion(conexion,documento,especialidad,codCentro):
     try:
         cursor=abreCursor(conexion)
         consulta= '''update Peticion
-                    set estado=1
+                    set estado=?
                     where documento=? and codCentro=? and codEspecialidad=?'''
-        cursor.execute(consulta,(documento,codCentro,especialidad,))
+        cursor.execute(consulta,(estados['ADJUDICADA'],documento,codCentro,especialidad,))
         #si no hay errores, confirmamos
         conexion.commit()
     except:
@@ -97,9 +100,9 @@ def liberarPeticion(conexion,documento, preferencia):
     try:
         cursor=abreCursor(conexion)
         consulta= '''update Peticion
-                    set estado=0
+                    set estado=?
                     where   documento=? and ordenPeticion=?'''
-        cursor.execute(consulta,(documento,preferencia,))
+        cursor.execute(consulta,(estados['LIBRE'],documento,preferencia,))
         #si no hay errores, confirmamos
         conexion.commit()
     except:
