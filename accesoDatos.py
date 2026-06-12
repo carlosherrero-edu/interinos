@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-from conectoresBD import *
+#from conectoresBD import *
+from conectoresMaria import *
 from constantes import estados
 """
     Clase que contiene todos los métodos de consulta SQL en modo lectura a la base de datos

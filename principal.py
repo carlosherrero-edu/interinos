@@ -21,8 +21,9 @@ def cargarDatosInicio(conexion,fichLog, fichErr):
     cargarDatosPrueba.cargarVacantes(conexion,fichLog, fichErr)
 
 
-#inicialización y apertura de la base de datos SQLite
-conexion=conectar(constantes['ruta_db']+'/'+constantes['nombre_db'])
+#inicialización y apertura de la base de datos MariaDB
+conexion=conectar()
+
 #inicialización y apertura del fichero de log
 fichLog=tratarFicherosLog.abrirFicheroLog()
 #inicialización y apertura del fichero de errores

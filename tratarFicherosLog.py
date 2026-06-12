@@ -9,7 +9,7 @@ def abrirFicheroLog():
         Método que abre el fichero para escribir el historial de eventos en modo append
     """
     try:
-        fichLog=open(constantes['nombre_fichero_log'],'a')
+        fichLog=open(constantes['ruta_resultados']+'/'+constantes['nombre_fichero_log'],'a')
         return fichLog
     except:
         print('NO ha sido posible abrir el fichero de log')
@@ -20,7 +20,7 @@ def abrirFicheroErrores():
         Método que abre el fichero para escribir el historial de errores en modo append
     """
     try:
-        fichErr=open(constantes['nombre_fichero_errores'],'a')
+        fichErr=open(constantes['ruta_resultados']+'/'+constantes['nombre_fichero_errores'],'a')
         return fichErr
     except:
         print('NO ha sido posible abrir el fichero de errores')

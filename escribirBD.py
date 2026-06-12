@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from conectoresBD import *
+from conectoresMaria import *
 from constantes import estados
 
 """

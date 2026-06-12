@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from accesoDatos import *
-from conectoresBD import *
+from conectoresMaria import *
 from constantes import constantes
 from tratarCsv import *
 #carga de datos de prueba
@@ -42,8 +42,8 @@ def cargarEspecialidades(conexion,fichLog, fichErr):
         cursor=abreCursor(conexion)
         contador=0
         for registro in listaEspecialidades:
-            consulta= '''insert into Especialidad (codEspecialidad,codCuerpo, nombreEspecialidad)
-                        values (?,?,?)'''
+            consulta= '''insert into Especialidad (codEspecialidad,codCuerpo, nombreEspecialidad, bilingue)
+                        values (?,?,?,?)'''
             cursor.execute(consulta,registro)
             contador+=1
         #fin del recorrido
@@ -70,8 +70,8 @@ def cargarCentros(conexion,fichLog, fichErr):
         cursor=abreCursor(conexion)
         contador=0
         for registro in listaCentros:
-            consulta= '''insert into Centro (codCentro,nombreCentro)
-                        values (?,?)'''
+            consulta= '''insert into Centro (codCentro,nombreCentro,localidadCentro)
+                        values (?,?,?)'''
             cursor.execute(consulta,registro)
             contador+=1
         #fin del recorrido
@@ -128,7 +128,7 @@ def cargarVacantes(conexion,fichLog, fichErr):
         cursor=abreCursor(conexion)
         contador=0
         for registro in listaVacantes:
-            registro.pop()   #para eliminar el último campo y que se inserte siempre un nulo
+            
             consulta= '''insert into Vacante (codCentro,codEspecialidad,orden)
                         values (?,?,?)'''
             cursor.execute(consulta,registro)
