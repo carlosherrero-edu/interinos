@@ -16,8 +16,8 @@ def vaciarTablas(conexion,fichLog, fichErr):
         cursor.execute("delete from Vacante")
         cursor.execute("delete from Lista")
         cursor.execute("delete from Candidato")
-        cursor.execute("delete from Especialidad")
-        cursor.execute("delete from Centro")
+        #cursor.execute("delete from Especialidad")     #Ahora es una vista
+        #cursor.execute("delete from Centro")           #Ahora es una vista
         conexion.commit()
         fichLog.write('\nSe han vaciado correctamente todas las tablas de la base de datos')
         

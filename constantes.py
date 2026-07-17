@@ -4,7 +4,7 @@
     Todas las rutas son relativas al directorio de ejecución del módulo principal
 """
 constantes=dict()
-constantes['ruta_db']='basedatos'   #carpeta donde se encuentra la base de datos SQLite
+constantes['ruta_db']='basedatos'   #carpeta donde se encuentra la base de datos
 constantes['ruta_ficheros']='entradas' #carpeta donde se encuentran los ficheros csv que procesa y lee la aplicación
 constantes['ruta_resultados']='resultados' #carpeta donde se encuentran los ficheros csv que devuelve y escribe la aplicación
 constantes['nombre_db']='adjudicaciones.db' #nombre de la base de datos SQLite
@@ -26,10 +26,10 @@ estados['ADJUDICADA']=1
 Configuración de la conexión con MariaDB
 """
 maria_config = {
-    'user': 'carlos',
-    'password': 'Ara2006mi',
-    'host': 'localhost',
+    'user': 'c.herrero',
+    'password': 'Her!2025',
+    'host': '192.168.0.240',
     'database': 'adjudicaciones',
-    'port': 3306  # Standard port for MariaDB
+    'port': 3307  # Standard port for MariaDB
 }
 

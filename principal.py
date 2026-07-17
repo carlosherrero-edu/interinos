@@ -13,15 +13,18 @@ def cargarDatosInicio(conexion,fichLog, fichErr):
     cargarDatosPrueba.vaciarTablas(conexion,fichLog, fichErr)
 
     #a continuación ejecutamos los métodos para ir poblando cada tabla con los datos de prueba
+    """
+    Las siguientes son ahora vistas y ya no es necesario cargarlas
     cargarDatosPrueba.cargarEspecialidades(conexion,fichLog, fichErr)
     cargarDatosPrueba.cargarCentros(conexion,fichLog, fichErr)
+    """
     cargarDatosPrueba.cargarCandidatos(conexion,fichLog, fichErr)
     cargarDatosPrueba.cargarBaremados(conexion,fichLog, fichErr)
     cargarDatosPrueba.cargarPeticiones(conexion,fichLog, fichErr)
     cargarDatosPrueba.cargarVacantes(conexion,fichLog, fichErr)
 
 
-#inicialización y apertura de la base de datos MariaDB
+#inicialización y apertura de la base de datos MariaDB/MySQL
 conexion=conectar()
 
 #inicialización y apertura del fichero de log
