@@ -26,6 +26,7 @@ def conectar():
         conn = mariadb.connect(**maria_config)
         return conn
     except Exception:
+       
         return None
 #fin de la función de conexión
 
@@ -71,6 +72,7 @@ def abreCursor(conn):
         cursor=conn.cursor()
         return cursor
     except:
+       
         return None
 #fin de la función de apertura de cursor
 

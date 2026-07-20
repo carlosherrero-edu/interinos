@@ -85,7 +85,7 @@ def leerListaEspecialidades(conexion):
     
     try:
         cursor=abreCursor(conexion)
-        consulta= '''select codEspecialidad from V_Especialidad order by 1'''
+        consulta= '''select codEspecialidad from Especialidad order by 1'''
         cursor.execute(consulta)
         especialidades=cursor.fetchall()
         cierraCursor(cursor)
@@ -257,9 +257,9 @@ def consultarPuestosAdjudicados(conexion):
     consulta='''
                 SELECT e.codEspecialidad, e.nombreEspecialidad, t.codCentro, t.nombreCentro, c.documento as "Adjudicatario", 
             c.nombreApellidos, l.orden as "Posición", p.ordenPeticion as Preferencia
-            from vacante v inner join candidato c on v.adjudicatario=c.documento
-            inner join V_Centro t on v.codCentro=t.codCentro
-            inner join V_Especialidad e on v.codEspecialidad=e.codEspecialidad
+            from Vacante v inner join Candidato c on v.adjudicatario=c.documento
+            inner join Centro t on v.codCentro=t.codCentro
+            inner join Especialidad e on v.codEspecialidad=e.codEspecialidad
             inner join Lista l on v.codEspecialidad=l.codEspecialidad and v.adjudicatario=l.documento
             inner join Peticion p on v.adjudicatario=p.documento and v.codEspecialidad=p.codEspecialidad and v.codCentro=p.codCentro
             where v.adjudicatario is not null
@@ -300,8 +300,8 @@ def consultarPuestosDesiertos(conexion):
     
     consulta='''
              SELECT v.codEspecialidad, e.nombreEspecialidad, v.codCentro, t.nombreCentro
-                from vacante v inner join V_Centro t on v.codCentro=t.codCentro
-                inner join V_Especialidad e on v.codEspecialidad=e.codEspecialidad
+                from Vacante v inner join Centro t on v.codCentro=t.codCentro
+                inner join Especialidad e on v.codEspecialidad=e.codEspecialidad
                 where v.adjudicatario is null
             order by 1,3
             '''

@@ -2,9 +2,30 @@
 from conectoresMaria import *
 from constantes import estados
 
+
 """
     Clase que escribe en la base de datos
 """
+
+def insertarEjecucion(conexion,resultado):
+    """
+        Este método introduce un registro en cada ejecución del procedimiento de adjudicaciones
+    """
+    try:
+        cursor=abreCursor(conexion)
+        consulta= '''insert into Ejecucion (fechaHora, resultado)
+                        values (current_timestamp(),?)'''
+        cursor.execute(consulta,(resultado,))
+        #si no hay errores, confirmamos
+        conexion.commit()
+    except:
+        #si hay errores,abortamos la transacción
+        conexion.rollback()
+    finally:
+        cierraCursor(cursor)
+
+
+
 def adjudicarPlaza(conexion,fichLog,fichErr,documento, especialidad, codCentro, ordenVacante):
      #método para adjudicar una vacante. Implica actualizar dos tablas, Vacante y Peticion
      try:
@@ -15,6 +36,7 @@ def adjudicarPlaza(conexion,fichLog,fichErr,documento, especialidad, codCentro, 
      except Exception as error:
          fichErr.write("\n *** Se aborta la adjudicación de  vacante en la Especialidad {0:s} y Centro {1:s} al Candidato {2:s} por el siguiente error: \t{3:s}"
                       .format(especialidad, codCentro, documento, str(error)))
+         huboErrores=True
      
 #fin del método
 
@@ -71,6 +93,7 @@ def liberarPlazaAdjudicada(conexion, fichLog,fichErr,plazaAdjudicada):
     except Exception as error:
         fichErr.write("\n *** Se produjo un error al intentar liberar la vacante que se adjudicó en  la Especialidad {0:s} y Centro {1:s} al Candidato {2:s}:\t {3:s}"
                     .format(plazaAdjudicada[3], plazaAdjudicada[2], plazaAdjudicada[0], str(error)))
+        huboErrores=True
 #fin del método liberarPlazaAdjudicada
 
 """
